@@ -54,19 +54,20 @@ export function physics() {
     drift = 0
   function reset() {
     world = Engine.create({ enableSleeping: true, positionIterations: 10 })
-    world.gravity.y = 0.93
+    world.gravity.y = 0.38
     const wall = (...args) =>
       Bodies.rectangle(...args, { isStatic: true, friction: 0.62 })
     beds = chars.map((el) =>
       wall(0, 0, el.offsetWidth * 0.92, el.offsetHeight * 0.8),
     )
     free = new Array(cast.length).fill(null)
+    const logoH = logo.offsetHeight || Math.min(w * 0.145, h * 0.28)
     Composite.add(world.world, [
       wall(w / 2, h + 50, w, 100),
       wall(-35, 0, 70, h * 5),
       wall(w + 35, 0, 70, h * 5),
       ...beds,
-      wall(w / 2, h - Math.min(w * 0.25, h * 0.46) * 0.56 + 36, w, 72),
+      wall(w / 2, h - logoH * 0.55 + 36, w, 72),
     ])
     drag = null
     drift = 0
@@ -101,19 +102,20 @@ export function physics() {
   function release(i, x, y, r, angle) {
     const body = Bodies.circle(clamp(x, r + 1, w - r - 1), y, r, {
       angle,
-      restitution: 0.48,
-      friction: 0.47,
-      frictionAir: 0.009,
+      restitution: 0.54,
+      friction: 0.42,
+      frictionAir: 0.016,
       density: 0.001,
     })
+    const spread = clamp(w / 1440, 0.42, 1.15)
     Body.setVelocity(body, {
-      x: reduce ? 0 : (w < 700 ? -3.6 : 2.4) - i * 0.12,
-      y: 1,
+      x: reduce ? 0 : (-1.6 - i * 2.25) * spread,
+      y: reduce ? 0 : -1.4 - i * 0.22,
     })
-    Body.setAngularVelocity(body, reduce ? 0 : 0.045)
+    Body.setAngularVelocity(body, reduce ? 0 : -0.04)
     Composite.add(world.world, body)
     free[i] = body
-    activeUntil = performance.now() + 9000
+    activeUntil = performance.now() + 14000
     toys[i].disabled = reduce
     toys[i].style.pointerEvents = reduce ? 'none' : 'auto'
   }
@@ -123,18 +125,18 @@ export function physics() {
     const dt = clamp(now - prev, 0, 65)
     prev = now
     const automatic = start
-      ? mix(start.from, 1, smooth(clamp((now - start.time) / 4600)))
+      ? mix(start.from, 1, smooth(clamp((now - start.time) / 6500)))
       : 0
     const target = Math.max(raw, automatic)
-    progress = reduce ? 1 : mix(progress, target, 1 - Math.exp(-dt / 140))
+    progress = reduce ? 1 : mix(progress, target, 1 - Math.exp(-dt / 180))
     if (Math.abs(progress - target) < 0.0003) progress = target
-    const lift = smooth(segment(progress, 0.06, 0.42)),
-      tip = smooth(segment(progress, 0.14, 0.68)),
-      out = smooth(segment(progress, 0.76, 1)),
+    const lift = smooth(segment(progress, 0.04, 0.36)),
+      tip = smooth(segment(progress, 0.2, 0.74)),
+      out = smooth(segment(progress, 0.8, 1)),
       scale = 1 - 0.14 * lift,
-      theta = ((26 * tip + 8 * out) * Math.PI) / 180
+      theta = ((24 * tip + 8 * out) * Math.PI) / 180
     const endX = w * scale,
-      endY = h * (0.94 - 0.38 * lift - 1.08 * out),
+      endY = h * (0.94 - 0.58 * lift - 0.95 * out),
       cs = Math.cos(theta),
       sn = Math.sin(theta)
     lid.style.transform = `translate(${endX}px,${endY}px) rotate(${theta}rad) scale(${scale}) translate(-100%,-100%)`
@@ -145,7 +147,10 @@ export function physics() {
     links.style.opacity = segment(out, 0.78, 1)
     if (done && !reduce) drift += dt * 0.000095
     const room = Math.max(0, logo.offsetWidth - w),
-      left = -room * (0.5 + 0.47 * Math.sin(drift)),
+      left =
+        room > 0
+          ? -room * (0.5 + 0.47 * Math.sin(drift))
+          : (w - logo.offsetWidth) / 2,
       top = h - logo.offsetHeight * (0.34 + 0.66 * lift)
     logo.style.transform = `translate(${left}px,${top}px)`
     for (const [i, b] of beds.entries()) {
@@ -160,7 +165,7 @@ export function physics() {
       )
     }
     const radius = size * scale * 0.475,
-      run = progress < 0.18 ? 0 : segment(progress, 0.18, 0.75) ** 1.65
+      run = progress < 0.24 ? 0 : segment(progress, 0.24, 0.82) ** 1.25
     for (let i = 0; i < toys.length; i++) {
       if (free[i]) continue
       // Each head rolls to the same lip, then keeps its screen position as Matter takes over.
