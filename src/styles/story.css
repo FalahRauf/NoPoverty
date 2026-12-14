@@ -299,82 +299,6 @@
   border-radius: 99px;
   font-size: clamp(16px, 1.7vw, 26px);
 }
-.computer {
-  perspective: 1200px;
-  padding-bottom: 10px;
-}
-.computer > div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: 1fr 1fr;
-  background: #151514;
-  gap: 5px;
-  border-radius: 18px 18px 4px 4px;
-  padding: 3.5% 2% 4%;
-  aspect-ratio: 1.65;
-  transform-origin: bottom;
-}
-.computer img {
-  border-radius: 6px;
-  min-height: 0;
-}
-.computer:after {
-  content: '';
-  display: block;
-  height: 16px;
-  width: 116%;
-  margin-left: -8%;
-  background: linear-gradient(#c5c6c7, #e2e0dd 30%, #9f9f9f);
-  border-radius: 0 0 22px 22px;
-  box-shadow: 0 6px 8px #24201d26;
-}
-.zoom {
-  height: 300svh;
-}
-.board {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.mosaic {
-  width: 96%;
-  height: 90%;
-  display: grid;
-  grid-template-columns: 29% 40% 29%;
-  grid-template-rows: 29% 40% 29%;
-  gap: 1%;
-  align-content: center;
-}
-.mosaic figure {
-  position: relative;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 24px;
-}
-.mosaic figure:nth-child(5) {
-  z-index: 1;
-}
-.mosaic figure > div {
-  position: absolute;
-  inset: 0;
-  background: #1d150c66;
-  color: white;
-  text-align: center;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 20px;
-  scale: 0.53;
-}
-.mosaic .pill {
-  white-space: nowrap;
-  background: var(--white);
-  color: var(--ink);
-}
 .numbers {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -608,26 +532,12 @@
   .spread figure:last-child {
     grid-column: auto;
   }
-  .computer {
-    margin-inline: 7%;
-  }
   .numbers b {
     font-size: clamp(2rem, 7vw, 3rem);
   }
   .numbers button {
     font-size: 15px;
     aspect-ratio: 0.91;
-  }
-  .mosaic {
-    width: 145%;
-    height: 80%;
-    grid-template-columns: 20% 58% 20%;
-  }
-  .mosaic figure > div {
-    scale: 0.65;
-  }
-  .mosaic .pill {
-    font-size: 15px;
   }
   .trio {
     flex-wrap: wrap;

@@ -214,7 +214,9 @@ export function chapters(open, idea) {
   $$('.reel-nav button').forEach(
     (el) => (el.onclick = () => show(+el.dataset.step)),
   )
-  $('.film').onclick = () => slideshow(film, open, true)
+  $('.feature').onclick = () => {
+    if (!$('.film').inert) slideshow(film, open, true)
+  }
   $('.album').onclick = () =>
     slideshow(
       ['welcome', 'friends', 'learning', 'school', 'class', 'desk'].map(
@@ -274,15 +276,21 @@ export function chapters(open, idea) {
   )
   if (!reduce)
     $$(
-      '.side h2,.prose p,.side>span,.ending>*,.trio button,.numbers button,.postcard,.year',
+      '.side h2,.chapter:not(#care) .prose p,.side>span,.ending>*,.trio button,.numbers button,.postcard,.year',
     ).forEach((el) => observer.observe(el))
   const rail = $('.rail'),
     links = $$('a', rail),
     sections = links.map((a) => $(a.hash)),
     figures = $$('.spread figure'),
-    mac = $('.computer>div'),
+    computer = $('.computer'),
+    pin = $('.laptop-pin'),
+    copy = $('#care .prose'),
+    lastParagraph = $$('#care .prose p').at(-1),
     board = $('.board'),
-    mosaic = $('.mosaic'),
+    planes = $$('.plane[data-speed]'),
+    focus = $('.focus-plane'),
+    feature = $('.feature'),
+    filmButton = $('.film'),
     zoom = $('.zoom'),
     letterTick = makeLetter(),
     story = $('.story')
@@ -297,26 +305,54 @@ export function chapters(open, idea) {
     )
     links.forEach((a, i) => a.classList.toggle('active', i === current))
     letterTick()
-    const q = reduce
-      ? 1
-      : smooth(
-          segment(
-            -zoom.getBoundingClientRect().top,
-            0,
-            zoom.offsetHeight - board.offsetHeight,
-          ),
-        )
-    mosaic.style.transform = `scale(${1 + q * (innerWidth < 880 ? 0.1 : 1.36)},${1 + q * 1.35})`
-    const center = mosaic.children[4]
-    center.style.borderRadius = 24 - q * 13 + 'px'
-    center.firstElementChild.style.transform = `scaleX(${innerWidth < 880 ? 1 + q * 1.14 : 1})`
-    center.lastElementChild.style.setProperty(
-      '--fix',
-      innerWidth < 880 ? 1 - q * 0.53 : 1,
-    )
+    const frame = zoom.getBoundingClientRect()
+    if (frame.top <= h + 100 && frame.bottom >= -100) {
+      const q = reduce
+        ? 1
+        : smooth(segment(-frame.top, 0, zoom.offsetHeight - board.offsetHeight))
+      const fit = Math.min(
+        ((innerWidth < 700 ? 0.93 : 0.88) * board.clientWidth) /
+          feature.offsetWidth,
+        (board.offsetHeight - 2 * Math.max(76, h * 0.1)) / feature.offsetHeight,
+      )
+      const magnification = mix(1, Math.min(4, fit), q),
+        reveal = segment(q, 0.5, 0.7)
+      for (const plane of planes) {
+        plane.style.transform = `scale(${mix(1, Number(plane.dataset.speed), q)})`
+        plane.style.opacity = 1 - segment(q, 0.7, 0.97)
+      }
+      focus.style.transform = `scale(${magnification})`
+      feature.style.setProperty('--show', reveal)
+      feature.style.setProperty('--scale', magnification)
+      feature.classList.toggle('playing', q > 0.52 && !reduce)
+      filmButton.inert = reveal < 0.4
+    }
+    const bounds = copy.getBoundingClientRect()
+    if (bounds.top < h + 140 && bounds.bottom > 0) {
+      const start = Math.min(h * 0.48, h * 0.79 - pin.offsetHeight)
+      const opening = reduce
+        ? 1
+        : smooth(segment(start - bounds.top, 0, Math.max(h * 0.21, start)))
+      copy.style.setProperty('--intro', opening)
+      const closing = smooth(
+        segment(
+          lastParagraph.getBoundingClientRect().bottom -
+            pin.getBoundingClientRect().bottom,
+          -0.105 * h,
+          0.08 * h,
+        ),
+      )
+      const amount = reduce ? 1 : Math.min(opening, closing)
+      const angle = 88 * (1 - amount),
+        shut = 1 - segment(amount, 0.03, 0.33)
+      computer.style.setProperty('--lid', `${-angle}deg`)
+      computer.style.setProperty('--shut', shut)
+      computer.style.setProperty('--reveal', segment(amount, 0.27, 0.65))
+      computer.style.setProperty('--depth', mix(0.9, 1, amount))
+      computer.style.setProperty('--open', amount)
+      computer.classList.toggle('awake', amount > 0.78)
+    }
     if (reduce) return
-    const m = mac.parentElement.getBoundingClientRect()
-    mac.style.transform = `rotateX(${-88 * (1 - smooth(segment(h - m.top, 0, h * 0.55)))}deg)`
     figures.forEach((f, i) => {
       const y = f.getBoundingClientRect().top
       if (y > h * 1.4 || y < -h) return
@@ -326,6 +362,7 @@ export function chapters(open, idea) {
     })
   }
   update()
+  document.fonts.ready.then(update)
   addEventListener('scroll', update, { passive: true })
   addEventListener('resize', update)
 }

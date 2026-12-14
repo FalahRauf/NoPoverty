@@ -4,25 +4,6 @@
 .shelf {
   overflow: clip;
 }
-.mosaic figure > div {
-  scale: 1;
-  background: #15150d59;
-}
-.mosaic h2,
-.mosaic .film {
-  transform: scaleY(var(--fix, 1));
-}
-.mosaic h2 {
-  font-size: clamp(24px, 3vw, 48px);
-  max-width: 13ch;
-}
-.mosaic .film {
-  padding: 9px 15px;
-  font-size: 14px;
-}
-.mosaic figure:nth-child(5) {
-  background: #15150d;
-}
 .chapter {
   scroll-margin-top: 48px;
 }
@@ -118,12 +99,6 @@
   }
 }
 @media (max-width: 760px) {
-  .mosaic h2 {
-    font-size: 2rem;
-  }
-  .mosaic .film {
-    font-size: 15px;
-  }
   .question {
     min-height: 0;
   }

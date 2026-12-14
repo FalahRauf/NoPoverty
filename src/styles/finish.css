@@ -1,52 +1,3 @@
-.boxlid {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--base);
-  transform-origin: top left;
-  padding: 0 var(--frame) 10svh;
-  display: grid;
-  align-content: center;
-  gap: 24px;
-  pointer-events: none;
-}
-.boxlid h2 {
-  font-weight: 800;
-  font-size: clamp(2.35rem, min(7vw, 10svh), 6.4rem);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  max-width: 13ch;
-  text-wrap: balance;
-}
-.boxlid p {
-  max-width: 44ch;
-  font-size: clamp(1rem, 1.5vw, 1.25rem);
-  color: var(--sub);
-}
-.packing {
-  display: flex;
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  align-items: end;
-  justify-content: center;
-}
-.packing b {
-  flex: 0 0 min(11.1%, 21vh);
-  position: relative;
-  rotate: var(--turn);
-}
-.packing b:nth-child(even) {
-  rotate: 0deg;
-}
-.packing .eyes {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  translate: -50%;
-  font-size: clamp(5px, 1.15vw, 20px);
-  color: white;
-}
 .base .footlinks {
   z-index: 1;
 }
@@ -99,9 +50,7 @@
 .base .toys button {
   outline-offset: -2px;
 }
-.base:not(.live) .toys {
-  pointer-events: none;
-}
+
 .sky .arc {
   top: calc(
     var(--cy) - var(--s) * var(--gap) - var(--w) * 0.25 - var(--s) * 0.045
@@ -120,16 +69,6 @@
   }
   .topnav .logotype {
     font-size: 18px;
-  }
-  .boxlid h2 {
-    max-width: 15ch;
-  }
-  .packing b {
-    flex: 0 0 11%;
-  }
-  .toys button {
-    max-width: 12vw;
-    min-width: 36px;
   }
   .rail a {
     height: clamp(24px, 3.3svh, 30px);
@@ -157,9 +96,6 @@
   .topnav .lang,
   .topnav .theme {
     font-size: 14px;
-  }
-  .packing b {
-    flex-basis: 15%;
   }
 }
 @media (max-width: 350px) {

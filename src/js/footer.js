@@ -2,152 +2,256 @@ import Matter from 'matter-js'
 import {
   $,
   $$,
-  colors,
   eyes,
   stamp,
   t,
-  mark,
   clamp,
   reduce,
   arrow,
+  smooth,
+  segment,
+  mix,
 } from './shared.js'
 import { labels } from './data.js'
-export const foot = `<footer><div class="base"><div class="boxlid"><h2>${t('Who could you ask today?', 'Siapa yang bisa kamu tanya hari ini?')}</h2><p>${t('Start with a conversation. Ask a school, library or neighbourhood kitchen what they need this week.', 'Mulai dengan obrolan. Tanyakan ke sekolah, perpustakaan, atau dapur warga apa yang mereka butuhkan minggu ini.')}</p><div class="packing" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<b style="color:var(--${colors[i % 5]});--turn:${i * 37}deg">${stamp(i % 5)}${eyes}</b>`).join('')}</div></div><div class="toys">${Array.from({ length: 21 }, (_, i) => `<button style="color:var(--${colors[i % 5]});--d:${7 + (i % 4) * 1.8}" aria-label="${t('Bounce shape', 'Pantulkan bentuk')} ${i + 1}">${stamp(i % 5)}${eyes}</button>`).join('')}</div><div class="footlinks"><button data-info="source">${labels.sources}</button><button data-info="privacy">${labels.policy}</button><a href="#top">${labels.start} ${arrow(-90)}</a></div><div class="wordmark">${mark}</div></div></footer>`
+const cast = [
+  ['yellow', 2],
+  ['red', 3],
+  ['mint', 0],
+  ['orange', 4],
+  ['blue', 1],
+  ['red', 4],
+  ['yellow', 5],
+  ['mint', 3],
+]
+const letters = Array.from('NO POVERTY', (letter) =>
+  letter === ' ' ? '<i></i>' : `<b>${letter}</b>`,
+).join('')
+export const foot = `<footer><div class="base"><div class="wordmark" aria-label="No Poverty"><div aria-hidden="true">${letters}</div></div><div class="boxlid"><h2>${t('A world without poverty starts with us.', 'Dunia tanpa kemiskinan dimulai dari kita.')}</h2></div><div class="toys">${cast.map(([c, s], i) => `<button style="color:var(--${c})" aria-label="${t('Bounce shape', 'Pantulkan bentuk')} ${i + 1}">${stamp(s)}${eyes}</button>`).join('')}</div><div class="footlinks"><button data-info="source">${labels.sources}</button><button data-info="privacy">${labels.policy}</button><a href="#top">${labels.start} ${arrow(-90)}</a></div></div></footer>`
 export function physics() {
   const zone = $('footer'),
     base = $('.base'),
+    lid = $('.boxlid'),
     toys = $$('.toys button'),
     logo = $('.wordmark'),
+    chars = $$('.wordmark b'),
     links = $('.footlinks'),
-    { Engine, Bodies, Body, Composite } = Matter
-  const lid = $('.boxlid')
-  let frame,
+    { Engine, Bodies, Body, Composite, Sleeping } = Matter
+  let w,
+    h,
+    size,
     world,
-    balls,
+    beds,
+    free,
     drag = null,
-    last = 0,
-    live = false,
-    spent = 0,
-    progress = 0
+    raf = 0,
+    prev = 0,
+    accumulator = 0,
+    raw = 0,
+    progress = 0,
+    start = null,
+    visible = false,
+    activeUntil = 0,
+    drift = 0
   function reset() {
-    const w = base.clientWidth,
-      h = base.clientHeight,
-      floor = links.offsetTop - 8
-    world = Engine.create({ enableSleeping: true })
-    world.gravity.y = 0.77
-    const wall = (...args) => Bodies.rectangle(...args, { isStatic: true })
-    balls = toys.map((el, i) => {
-      const r = el.offsetWidth * 0.45
-      return Bodies.circle(
-        (((i % 7) + 0.5) * w) / 7,
-        progress > 0.8
-          ? -r - Math.floor(i / 7) * h * 0.32 - (i % 3) * 32
-          : Math.max(-r, h * 0.36 - r - Math.floor(i / 7) * h * 0.26),
-        r,
-        {
-          restitution: 0.59,
-          friction: 0.52,
-          frictionAir: 0.008,
-          angle: i * 0.43,
-        },
-      )
-    })
+    world = Engine.create({ enableSleeping: true, positionIterations: 10 })
+    world.gravity.y = 0.93
+    const wall = (...args) =>
+      Bodies.rectangle(...args, { isStatic: true, friction: 0.62 })
+    beds = chars.map((el) =>
+      wall(0, 0, el.offsetWidth * 0.92, el.offsetHeight * 0.8),
+    )
+    free = new Array(cast.length).fill(null)
     Composite.add(world.world, [
-      wall(w / 2, floor + 40, w, 80),
-      wall(-30, h / 2, 60, h * 5),
-      wall(w + 30, h / 2, 60, h * 5),
-      ...balls,
+      wall(w / 2, h + 50, w, 100),
+      wall(-35, 0, 70, h * 5),
+      wall(w + 35, 0, 70, h * 5),
+      ...beds,
+      wall(w / 2, h - Math.min(w * 0.25, h * 0.46) * 0.56 + 36, w, 72),
     ])
     drag = null
-    spent = 0
-    if (reduce) for (let i = 0; i < 350; i++) Engine.update(world, 1000 / 60)
-  }
-  function step(time) {
-    frame = 0
-    const dt = clamp(time - last, 0, 34)
-    last = time
-    spent += dt
-    if (!reduce) {
-      Engine.update(world, 1000 / 60)
-      if (dt > 24) Engine.update(world, 1000 / 60)
-    }
-    balls.forEach(({ position, angle }, i) => {
-      toys[i].style.transform =
-        `translate(-50%,-50%) translate(${position.x}px,${position.y}px) rotate(${angle}rad)`
+    drift = 0
+    accumulator = 0
+    progress = 0
+    start = null
+    toys.forEach((el) => {
+      el.disabled = true
+      el.style.pointerEvents = 'none'
     })
-    if (live && !reduce && (spent < 12500 || drag))
-      frame = requestAnimationFrame(step)
+  }
+  function measure() {
+    w = base.clientWidth
+    h = base.clientHeight
+    size = Math.min(w * 0.115, h * 0.187)
+    base.style.setProperty('--diameter', size + 'px')
+    delete base.dataset.still
+    reset()
+    read()
   }
   function wake() {
-    spent = 0
-    if (!frame) frame = requestAnimationFrame(step)
+    if (!raf && visible) raf = requestAnimationFrame(draw)
+  }
+  function read() {
+    const r = zone.getBoundingClientRect()
+    visible = r.top < innerHeight + 50 && r.bottom > 0
+    raw = reduce ? 1 : segment(-r.top, 0, Math.max(1, r.height - h))
+    if (!reduce && raw < 0.03 && start) reset()
+    if (!start && raw > 0.1) start = { time: performance.now(), from: raw }
+    wake()
+  }
+  function release(i, x, y, r, angle) {
+    const body = Bodies.circle(clamp(x, r + 1, w - r - 1), y, r, {
+      angle,
+      restitution: 0.48,
+      friction: 0.47,
+      frictionAir: 0.009,
+      density: 0.001,
+    })
+    Body.setVelocity(body, {
+      x: reduce ? 0 : (w < 700 ? -3.6 : 2.4) - i * 0.12,
+      y: 1,
+    })
+    Body.setAngularVelocity(body, reduce ? 0 : 0.045)
+    Composite.add(world.world, body)
+    free[i] = body
+    activeUntil = performance.now() + 9000
+    toys[i].disabled = reduce
+    toys[i].style.pointerEvents = reduce ? 'none' : 'auto'
+  }
+  function draw(now) {
+    raf = 0
+    if (!visible) return
+    const dt = clamp(now - prev, 0, 65)
+    prev = now
+    const automatic = start
+      ? mix(start.from, 1, smooth(clamp((now - start.time) / 4600)))
+      : 0
+    const target = Math.max(raw, automatic)
+    progress = reduce ? 1 : mix(progress, target, 1 - Math.exp(-dt / 140))
+    if (Math.abs(progress - target) < 0.0003) progress = target
+    const lift = smooth(segment(progress, 0.06, 0.42)),
+      tip = smooth(segment(progress, 0.14, 0.68)),
+      out = smooth(segment(progress, 0.76, 1)),
+      scale = 1 - 0.14 * lift,
+      theta = ((26 * tip + 8 * out) * Math.PI) / 180
+    const endX = w * scale,
+      endY = h * (0.94 - 0.38 * lift - 1.08 * out),
+      cs = Math.cos(theta),
+      sn = Math.sin(theta)
+    lid.style.transform = `translate(${endX}px,${endY}px) rotate(${theta}rad) scale(${scale}) translate(-100%,-100%)`
+    lid.style.visibility = out === 1 ? 'hidden' : 'visible'
+    const done = out > 0.78
+    base.classList.toggle('live', done)
+    links.inert = !done
+    links.style.opacity = segment(out, 0.78, 1)
+    if (done && !reduce) drift += dt * 0.000095
+    const room = Math.max(0, logo.offsetWidth - w),
+      left = -room * (0.5 + 0.47 * Math.sin(drift)),
+      top = h - logo.offsetHeight * (0.34 + 0.66 * lift)
+    logo.style.transform = `translate(${left}px,${top}px)`
+    for (const [i, b] of beds.entries()) {
+      const el = chars[i]
+      Body.setPosition(
+        b,
+        {
+          x: left + el.offsetLeft + el.offsetWidth * 0.5,
+          y: top + el.offsetHeight * 0.53,
+        },
+        true,
+      )
+    }
+    const radius = size * scale * 0.475,
+      run = progress < 0.18 ? 0 : segment(progress, 0.18, 0.75) ** 1.65
+    for (let i = 0; i < toys.length; i++) {
+      if (free[i]) continue
+      // Each head rolls to the same lip, then keeps its screen position as Matter takes over.
+      const fromEdge = (7.5 - i) / 8,
+        travel = Math.min(run, fromEdge),
+        along = scale * w * (travel - fromEdge),
+        angle = theta + (travel * w * scale) / radius
+      const x = endX + along * cs + sn * radius,
+        y = endY + along * sn - cs * radius
+      if (run >= fromEdge) {
+        const direct = reduce || (now - start.time < 500 && start.from > 0.85)
+        release(
+          i,
+          direct ? (w * (i + 0.5)) / 8 : x,
+          direct ? h * 0.24 : y,
+          radius,
+          angle,
+        )
+        continue
+      }
+      toys[i].style.transform =
+        `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${angle}rad) scale(${scale})`
+    }
+    if (reduce && progress === 1 && !base.dataset.still) {
+      for (let i = 0; i < 240; i++) Engine.update(world, 1000 / 60)
+      base.dataset.still = 'true'
+    }
+    if (!reduce && free.some(Boolean)) {
+      accumulator += dt
+      while (accumulator >= 1000 / 60) {
+        Engine.update(world, 1000 / 60)
+        accumulator -= 1000 / 60
+      }
+    }
+    free.forEach((body, i) => {
+      if (!body) return
+      const { x, y } = body.position
+      toys[i].style.transform =
+        `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${body.angle}rad) scale(.86)`
+    })
+    if (
+      !reduce &&
+      (progress !== target ||
+        (start && automatic < 1) ||
+        now < activeUntil ||
+        drag ||
+        done)
+    )
+      wake()
   }
   toys.forEach((el, i) => {
     el.onpointerdown = (e) => {
-      if (reduce || !balls) return
+      const b = free[i]
+      if (!b || drag) return
       el.setPointerCapture(e.pointerId)
       drag = { i, x: e.clientX, y: e.clientY, vx: 0, vy: 0 }
-      Body.setStatic(balls[i], true)
+      Sleeping.set(b, false)
+      Body.setStatic(b, true)
       wake()
     }
     el.onpointermove = (e) => {
       if (drag?.i !== i) return
       const r = base.getBoundingClientRect(),
-        s = el.offsetWidth / 2
-      drag.vx = clamp(e.clientX - drag.x, -19, 19)
-      drag.vy = clamp(e.clientY - drag.y, -22, 15)
+        pad = size * 0.44
+      drag.vx = clamp(e.clientX - drag.x, -17, 17)
+      drag.vy = clamp(e.clientY - drag.y, -21, 14)
       drag.x = e.clientX
       drag.y = e.clientY
-      Body.setPosition(balls[i], {
-        x: clamp(drag.x - r.x, s, r.width - s),
-        y: clamp(drag.y - r.y, s, links.offsetTop - s - 10),
+      Body.setPosition(free[i], {
+        x: clamp(drag.x - r.left, pad, w - pad),
+        y: clamp(drag.y - r.top, pad, h - pad),
       })
     }
     el.onlostpointercapture = () => {
       if (drag?.i !== i) return
-      Body.setStatic(balls[i], false)
-      Body.setVelocity(balls[i], { x: drag.vx, y: drag.vy || -16 })
+      Body.setStatic(free[i], false)
+      Body.setVelocity(free[i], { x: drag.vx, y: drag.vy || -15 })
       drag = null
+      activeUntil = performance.now() + 7000
       wake()
     }
     el.onclick = (e) => {
-      if (!reduce && !e.detail && balls) {
-        Body.setVelocity(balls[i], { x: 2, y: -15 })
+      if (!e.detail && free[i]) {
+        Sleeping.set(free[i], false)
+        Body.setVelocity(free[i], { x: 2, y: -15 })
         wake()
       }
     }
-    if (reduce) el.disabled = true
   })
-  function update() {
-    const r = zone.getBoundingClientRect(),
-      p = reduce ? 1 : clamp(-r.top / Math.max(1, r.height - base.clientHeight))
-    progress = p
-    const q = clamp((p - 0.03) / 0.74)
-    lid.style.transform = `translateY(${-q * 145}%) rotate(${q * 17}deg)`
-    lid.style.visibility = q >= 1 ? 'hidden' : ''
-    logo.style.translate = `0 ${(1 - p) * 83}%`
-    links.style.opacity = clamp((p - 0.55) / 0.3)
-    links.inert = p < 0.65
-    if (p > 0.35 && r.top < innerHeight) {
-      if (!live) {
-        live = true
-        reset()
-        wake()
-      }
-    } else if (live) {
-      live = false
-      cancelAnimationFrame(frame)
-      frame = 0
-    }
-    base.classList.toggle('live', live)
-  }
-  update()
-  addEventListener('scroll', update, { passive: true })
-  addEventListener('resize', () => {
-    if (live) {
-      reset()
-      wake()
-    }
-    update()
-  })
+  measure()
+  document.fonts.ready.then(measure)
+  addEventListener('scroll', read, { passive: true })
+  addEventListener('resize', measure)
 }

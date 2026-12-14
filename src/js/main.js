@@ -1,6 +1,7 @@
 import '../styles/foot.css'
 import '../styles/polish.css'
 import '../styles/finish.css'
+import '../styles/scenes.css'
 import {
   $,
   $$,

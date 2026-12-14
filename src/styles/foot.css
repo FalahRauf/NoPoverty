@@ -1,101 +1,131 @@
 footer {
-  height: 270svh;
   position: relative;
+  height: 270svh;
+  background: var(--paper);
   overflow: clip;
-  background: var(--base);
 }
 .base {
-  height: 100svh;
   position: sticky;
   top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  background: var(--paper);
+  height: 100svh;
   overflow: hidden;
-  transform-origin: bottom left;
+  isolation: isolate;
+}
+.boxlid {
+  position: absolute;
+  inset: 0;
+  background: var(--base);
+  transform-origin: 0 0;
+  border-radius: 0 0 clamp(24px, 3vw, 48px) clamp(24px, 3vw, 48px);
+  display: grid;
+  align-items: center;
+  padding: 0 max(8vw, var(--frame)) var(--diameter);
+  will-change: transform;
+}
+.boxlid h2 {
+  font-size: clamp(2.5rem, min(7vw, 10.8svh), 7.6rem);
+  line-height: 0.96;
+  font-weight: 800;
+  font-variation-settings: 'ROND' 0;
+  letter-spacing: -0.045em;
+  max-width: 13ch;
+  text-wrap: balance;
 }
 .toys button {
   position: absolute;
-  top: 0;
   left: 0;
-  touch-action: none;
-  width: min(calc(var(--d) * 1vw), 15vh);
-  min-width: 46px;
+  top: 0;
+  width: var(--diameter);
   aspect-ratio: 1;
   cursor: grab;
-  visibility: hidden;
+  touch-action: none;
+  will-change: transform;
+  transform-origin: 50% 50%;
 }
-.live .toys button {
-  visibility: visible;
+.toys button:disabled {
+  cursor: default;
+  opacity: 1;
 }
 .toys button:active {
   cursor: grabbing;
+  scale: 1;
 }
 .toys .eyes {
-  color: var(--white);
-  font-size: clamp(5px, 1vw, 18px);
   position: absolute;
-  top: 40%;
+  top: 50%;
   left: 50%;
   translate: -50% -50%;
+  color: var(--ink);
+  font-size: calc(var(--diameter) * 0.164);
+  gap: 0.75em;
 }
-.footlinks {
-  display: flex;
-  gap: 20px;
-  margin-inline: 4vw;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--soft);
+.toys button:nth-child(2n) .eyes {
+  animation-delay: -2s;
 }
-.footlinks a {
-  margin-left: auto;
+.toys button:nth-child(3n) .eyes {
+  animation-delay: -3.2s;
+}
+.wordmark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  width: max-content;
+  z-index: -1;
+  line-height: 0.82;
+  font: 900 min(25vw, 46svh)/0.82 Urbanist;
+  letter-spacing: -0.04em;
+  user-select: none;
+  pointer-events: none;
+}
+.wordmark div {
   display: flex;
   align-items: center;
+}
+.wordmark b {
+  font-weight: 900;
+  display: block;
+}
+.wordmark i {
+  width: 0.17em;
+}
+.footlinks {
+  position: absolute;
+  top: 86px;
+  left: 4vw;
+  right: 4vw;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--soft);
+  visibility: hidden;
+}
+.base.live .footlinks {
+  visibility: visible;
+}
+.footlinks a {
+  display: flex;
   gap: 6px;
+  align-items: center;
+  margin-left: auto;
 }
 .footlinks > *:hover {
   text-decoration: underline;
 }
-.wordmark {
-  padding: 2vw 0;
-  text-align: center;
-  animation: swing 24s ease-in-out infinite alternate;
-}
-.wordmark .logotype {
-  font-size: min(15.6vw, 40svh);
-  letter-spacing: -0.05em;
-}
-.wordmark .o {
-  margin: 0 0.2em 0 0.03em;
-}
-.wordmark .eyes {
-  font-size: 0.158em;
-}
-@keyframes swing {
-  from {
-    transform: translateX(-2%);
+@media (max-width: 760px) {
+  .boxlid {
+    padding-inline: 7vw;
   }
-  to {
-    transform: translateX(2%);
-  }
-}
-@media (max-width: 600px) {
-  .footlinks {
-    font-size: 14px;
-    gap: 12px;
+  .boxlid h2 {
+    font-size: min(11.5vw, 9svh);
   }
   .wordmark {
-    text-align: left;
-    width: max-content;
-    animation: slidefoot 20s ease-in-out infinite alternate;
+    font-size: 38vw;
   }
-  .wordmark .logotype {
-    font-size: 31vw;
-  }
-  @keyframes slidefoot {
-    to {
-      transform: translateX(calc(100vw - 100%));
-    }
+  .footlinks {
+    gap: 12px;
+    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -104,6 +134,12 @@ footer {
   }
   .base {
     position: relative;
+  }
+  .boxlid {
+    display: none;
+  }
+  .wordmark {
+    font-size: 15vw;
   }
   .toys button {
     cursor: default;

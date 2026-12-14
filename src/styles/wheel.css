@@ -77,9 +77,9 @@
 .tile .cut {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 37%;
   translate: -50% -50%;
-  width: min(76cqw, 64cqh);
+  width: min(74cqw, 57cqh);
   aspect-ratio: 1;
   transition:
     scale 0.55s var(--spring),
@@ -124,43 +124,76 @@
 }
 .blurb {
   position: absolute;
-  bottom: 0;
-  width: 100%;
-  display: grid;
-  gap: 7px;
-  padding: 0 20px 18px;
-  line-height: 1.3;
-  translate: 0 100%;
-  transition: translate 0.55s var(--spring);
+  left: 0;
+  bottom: 13%;
+  padding: 0 8%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.2;
+  transition: translate 0.62s var(--spring);
+  translate: 0 var(--detail-height, 0px);
+  font-size: clamp(17px, 8.7cqw, 23px);
 }
 .blurb strong {
+  font: inherit;
   font-weight: 520;
-  font-size: clamp(1.18rem, 9.5cqw, 1.45rem);
-  line-height: 1.1;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.015em;
+}
+.blurb > span {
+  font-size: min(15px, 4.75cqh);
+  line-height: 1.32;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.tile .read {
   position: absolute;
-  bottom: calc(100% + 22px);
-  left: 20px;
-  right: 20px;
-  transition: bottom 0.45s var(--ease);
+  left: 8%;
+  bottom: 5.1%;
+  font-size: clamp(13px, 5.9cqw, 16px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 520;
+  line-height: 1.1;
 }
-.blurb span {
-  font-size: min(16px, 5cqh);
+.read span {
+  transition: translate 0.35s var(--spring);
 }
-.blurb u {
-  font-size: 14px;
-  font-weight: 550;
-  text-underline-offset: 3px;
+.tile:is(:hover, :focus-visible) .read span {
+  translate: 4px;
+}
+.tile:is(:hover, :focus-visible) .blurb {
+  translate: 0;
+  transition: translate 0.5s var(--ease);
+}
+.tile:is(:hover, :focus-visible) .blurb > span {
+  opacity: 1;
+  transition: opacity 0.35s 0.1s;
 }
 .tile:is(:hover, :focus-visible) .cut {
   scale: 0.57;
   top: 21%;
 }
-.tile:is(:hover, :focus-visible) .blurb {
-  translate: 0 0;
-}
-.tile:is(:hover, :focus-visible) strong {
-  bottom: calc(100% + 6px);
+@media (prefers-reduced-motion: no-preference) {
+  .track :is(.spin, .filters) {
+    opacity: 0;
+    translate: 0 66px;
+    filter: blur(8px);
+    transition:
+      opacity 0.5s,
+      translate 0.85s var(--ease),
+      filter 0.65s;
+  }
+  .track .risen {
+    opacity: 1;
+    translate: 0;
+    filter: none;
+    transition-delay: 0.1s;
+  }
+  .track .filters.risen {
+    transition-delay: 0.42s;
+  }
 }
 .spin {
   margin-top: -8px;

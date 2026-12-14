@@ -184,6 +184,10 @@ nav > * {
 }
 .links a,
 .more {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  line-height: 1.4;
   padding: 9px 14px;
   border-radius: 99px;
   transition: background 0.25s;

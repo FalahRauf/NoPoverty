@@ -31,7 +31,30 @@ export function gallery(open) {
     visible = false,
     last = 0,
     frameId
+  const controls = [$('.spin'), $('.filters')]
+  if (!reduce) {
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target
+          if (entry.isIntersecting) el.classList.add('risen')
+          else if (entry.boundingClientRect.top > innerHeight)
+            el.classList.remove('risen')
+        }
+      },
+      { rootMargin: '0px 0px 24px 0px' },
+    )
+    controls.forEach((el) => reveal.observe(el))
+  }
+  const details = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries)
+      target.parentElement.style.setProperty(
+        '--detail-height',
+        `${contentRect.height + 6}px`,
+      )
+  })
   function build() {
+    details.disconnect()
     wheel.replaceChildren()
     cards = []
     x = 0
@@ -46,7 +69,7 @@ export function gallery(open) {
         el.className = 'tile'
         el.style.setProperty('--tile', `var(--${colors[d.i % 5]})`)
         el.setAttribute('aria-label', d.title)
-        el.innerHTML = `<span class="cut cut${d.i % 4}">${photo(d.pic, '', 'eager')}</span><span class="blurb"><strong>${d.title}</strong><span>${d.summary}</span><u>${t('Read more', 'Selengkapnya')} →</u></span>`
+        el.innerHTML = `<span class="cut cut${d.i % 4}">${photo(d.pic, '', 'eager')}</span><span class="blurb"><strong>${d.title}</strong><span>${d.summary}</span></span><span class="read">${t('Read more', 'Selengkapnya')} <span>→</span></span>`
         el.onclick = () =>
           open(
             d.title,
@@ -64,6 +87,8 @@ export function gallery(open) {
     } while (length < width * 2.2 + 500)
     function add(el) {
       wheel.append(el)
+      const info = $('.blurb>span', el)
+      if (info) details.observe(info)
       const w = el.offsetWidth
       cards.push({ el, w, at: length, pos: 0, vel: 0 })
       length += w + 22
