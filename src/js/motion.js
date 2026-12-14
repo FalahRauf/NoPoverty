@@ -292,6 +292,8 @@ export function chapters(open, idea) {
     feature = $('.feature'),
     filmButton = $('.film'),
     zoom = $('.zoom'),
+    prints = $$('.stat-print'),
+    counters = prints.map((card) => $('b', card)),
     letterTick = makeLetter(),
     story = $('.story')
   function update() {
@@ -307,25 +309,50 @@ export function chapters(open, idea) {
     letterTick()
     const frame = zoom.getBoundingClientRect()
     if (frame.top <= h + 100 && frame.bottom >= -100) {
-      const q = reduce
-        ? 1
-        : smooth(segment(-frame.top, 0, zoom.offsetHeight - board.offsetHeight))
+      const travel = segment(-frame.top, 0, frame.height - board.offsetHeight)
+      const q = reduce ? 1 : smooth(segment(travel, 0, 0.35))
+      const fold = reduce ? 0 : smooth(segment(travel, 0.41, 0.55))
+      const cardWidth = prints[0].offsetWidth
       const fit = Math.min(
         ((innerWidth < 700 ? 0.93 : 0.88) * board.clientWidth) /
           feature.offsetWidth,
         (board.offsetHeight - 2 * Math.max(76, h * 0.1)) / feature.offsetHeight,
       )
-      const magnification = mix(1, Math.min(4, fit), q),
+      const magnification = mix(
+          mix(1, Math.min(4, fit), q),
+          cardWidth / feature.offsetWidth,
+          fold,
+        ),
         reveal = segment(q, 0.5, 0.7)
       for (const plane of planes) {
         plane.style.transform = `scale(${mix(1, Number(plane.dataset.speed), q)})`
         plane.style.opacity = 1 - segment(q, 0.7, 0.97)
       }
-      focus.style.transform = `scale(${magnification})`
+      focus.style.transform = `translateY(${-fold * cardWidth * 0.15}px) rotate(${-8 * fold}deg) scale(${magnification})`
+      feature.style.setProperty('--fold', fold)
       feature.style.setProperty('--show', reveal)
       feature.style.setProperty('--scale', magnification)
       feature.classList.toggle('playing', q > 0.52 && !reduce)
-      filmButton.inert = reveal < 0.4
+      filmButton.inert = reveal < 0.4 || fold > 0.15
+      if (!reduce) {
+        const step = (travel - 0.54) / 0.11
+        const activeCard = Math.floor(step + 0.32) - 1
+        prints.forEach((card, i) => {
+          const enter = clamp((step - i) / 0.82)
+          const land = 1 - (1 - enter) ** 3
+          const depth = clamp(step - i - 1, 0, 3)
+          const tilt = [4, -5, 2, -2][i]
+          const y = (1 - land) * h - depth * cardWidth * 0.048
+          card.style.transform = `translateY(${y}px) rotate(${mix(tilt * 3, tilt, land)}deg) scale(${1 - depth * 0.035})`
+          card.style.visibility = enter ? 'visible' : 'hidden'
+          card.inert = i !== activeCard
+          const [value] = stats[i]
+          const number = parseFloat(value) * smooth(segment(enter, 0.15, 0.94))
+          const digits = number.toFixed(value.includes('.') ? 1 : 0)
+          const text = digits.replace('.', t('.', ',')) + (value.endsWith('%') ? '%' : '')
+          if (counters[i].textContent !== text) counters[i].textContent = text
+        })
+      }
     }
     const bounds = copy.getBoundingClientRect()
     if (bounds.top < h + 140 && bounds.bottom > 0) {

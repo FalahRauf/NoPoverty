@@ -98,7 +98,20 @@ const shots = [
   ['school', 6, 44, 34, 20, 22],
   ['sorting', 5, 44, -31, 21, 26],
 ]
-const zoom = `<section class="zoom" aria-label="${t('A photo story', 'Cerita foto')}"><div class="board"><div class="mosaic">${shots.map(([file, speed, x, y, w, h]) => `<div class="plane" data-speed="${speed}"><figure style="--x:${x}vw;--y:${y}svh;--width:${w}vw;--height:${h}svh">${photo(file)}</figure></div>`).join('')}<div class="plane focus-plane"><figure class="feature">${photo('field')}${photo('seeds')}${photo('harvest')}<strong>${t('Harvest.', 'Panen.')}</strong><h2>${t('From field to table.', 'Dari ladang ke meja.')}</h2><button class="film">${t('Play photo story', 'Putar cerita foto')} <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg></button></figure></div></div></div></section>`
+const captions = [
+  t('million people in extreme poverty', 'juta orang hidup dalam kemiskinan ekstrem'),
+  t('of the world’s population', 'dari seluruh penduduk dunia'),
+  t('received social protection', 'menerima perlindungan sosial'),
+  t('billion people without coverage', 'miliar orang tanpa perlindungan sosial'),
+]
+const prints = stats.map(([value], i) => `
+  <button class="stat-print" data-stat="${i}" style="--print:var(--${colors[i]})" inert
+    aria-label="${value} ${captions[i]} · ${i < 2 ? 2025 : 2023}">
+    ${photo(['market', 'friends', 'meals', 'harvest'][i])}
+    <small>${t('UN', 'PBB')} · ${i < 2 ? 2025 : 2023}</small>
+    <b>${value}</b><span>${captions[i]}</span>${arrow(-45)}
+  </button>`).join('')
+const zoom = `<section class="zoom" aria-label="${t('A photo story', 'Cerita foto')}"><div class="board"><div class="mosaic">${shots.map(([file, speed, x, y, w, h]) => `<div class="plane" data-speed="${speed}"><figure style="--x:${x}vw;--y:${y}svh;--width:${w}vw;--height:${h}svh">${photo(file)}</figure></div>`).join('')}<div class="plane focus-plane"><figure class="feature">${photo('field')}${photo('seeds')}${photo('harvest')}<strong>${t('Harvest.', 'Panen.')}</strong><h2>${t('From field to table.', 'Dari ladang ke meja.')}</h2><button class="film">${t('Play photo story', 'Putar cerita foto')} <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg></button></figure></div></div><div class="print-stack">${prints}</div></div></section>`
 const numbers = `<div class="numbers">${stats.map(([n, label], i) => `<button data-stat="${i}" style="--n:${i};--c:var(--${colors[i]})"><b>${n}</b>${label}${arrow(-45)}</button>`).join('')}</div>`
 const rows = [
   [
