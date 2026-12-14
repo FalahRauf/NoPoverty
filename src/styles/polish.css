@@ -1,0 +1,185 @@
+.track {
+  position: relative;
+}
+.shelf {
+  overflow: clip;
+}
+.mosaic figure > div {
+  scale: 1;
+  background: #15150d59;
+}
+.mosaic h2,
+.mosaic .film {
+  transform: scaleY(var(--fix, 1));
+}
+.mosaic h2 {
+  font-size: clamp(24px, 3vw, 48px);
+  max-width: 13ch;
+}
+.mosaic .film {
+  padding: 9px 15px;
+  font-size: 14px;
+}
+.mosaic figure:nth-child(5) {
+  background: #15150d;
+}
+.chapter {
+  scroll-margin-top: 48px;
+}
+.topnav.compact nav {
+  padding-inline: 18px;
+}
+.topnav.compact .actions {
+  gap: 9px;
+}
+.content > img {
+  clear: both;
+  margin-top: -44px;
+}
+.content > .copy:first-child {
+  padding-top: 24px;
+}
+.wordmark .o {
+  margin-right: 0.25em;
+}
+.base:not(.live) .footlinks {
+  visibility: hidden;
+}
+.story #goal {
+  min-height: 80svh;
+}
+.ending {
+  padding-top: 6svh;
+}
+.question {
+  min-height: calc(
+    clamp(1.45rem, 2vw, 2rem) * 1.1 +
+      clamp(2.1rem, min(5.2vw, 6.1svh), 4.4rem) * 2 + 14px
+  );
+  grid-template-rows: auto 1fr;
+}
+.desk h2 {
+  top: calc(var(--mt) - var(--title) * 0.297);
+}
+.desk h2 .arc text {
+  font-size: 116px;
+}
+.mail .flap {
+  pointer-events: none;
+}
+.stage .down {
+  z-index: 5;
+}
+.stage .down:focus-visible {
+  outline-offset: 2px;
+}
+.sun svg {
+  pointer-events: none;
+}
+.sky .arc {
+  z-index: 1;
+}
+.callout {
+  z-index: 2;
+}
+.stage .blur .wheel {
+  pointer-events: none;
+}
+.sky .c1 {
+  animation-name: floatright;
+}
+@keyframes floatright {
+  to {
+    translate: -8vw 6px;
+  }
+}
+@media (min-width: 881px) and (max-width: 1190px) {
+  .chapter {
+    margin-inline: 7vw;
+  }
+  .side > .numbers button {
+    padding: 23px 8px 12px;
+    font-size: 14px;
+  }
+  .numbers b {
+    font-size: 2rem;
+  }
+  .numbers svg {
+    width: 15px;
+    height: 15px;
+    top: 6px;
+  }
+  .topnav.compact .round {
+    width: 38px;
+    height: 38px;
+  }
+  .topnav.compact nav {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .mosaic h2 {
+    font-size: 2rem;
+  }
+  .mosaic .film {
+    font-size: 15px;
+  }
+  .question {
+    min-height: 0;
+  }
+  .topnav.compact .actions {
+    gap: 6px;
+  }
+  .topnav.compact nav {
+    padding-inline: 12px;
+  }
+  .callout {
+    top: clamp(78px, calc(var(--cy) - var(--s) * 1.2 - var(--cw) / 2), 23svh);
+  }
+  .rail {
+    right: 1px;
+  }
+  .chapter {
+    margin-right: 34px;
+  }
+  .pin .question p {
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
+  }
+  .topnav .round,
+  .compact .brand {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-height: 695px) and (max-width: 700px) {
+  .callout {
+    scale: 0.78;
+    top: 51px;
+  }
+  .callout:hover {
+    scale: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .ground {
+    margin: 0;
+  }
+  .stage .grips {
+    display: none;
+  }
+  .stage .sky {
+    height: var(--h);
+  }
+  .stage .down {
+    display: none;
+  }
+  .stage .rest {
+    visibility: visible;
+  }
+  .ground .track {
+    translate: 0 0 !important;
+  }
+  .stage .arc {
+    opacity: 1 !important;
+  }
+}

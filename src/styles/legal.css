@@ -1,0 +1,109 @@
+/* Legal subpage styles matching /recht/impressum.html and /recht/datenschutz.html */
+:root {
+  --legal-bg: #eceae7;
+  --legal-fg: #4a4541;
+  --legal-muted: #6f6a65;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--legal-bg);
+  color: var(--legal-fg);
+  font-family:
+    'Hanken Grotesk',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: clip;
+}
+
+.legal-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 72px 20px 96px 20px;
+}
+
+.legal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--legal-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  transition: color 180ms ease;
+}
+
+.legal-back:hover {
+  color: var(--legal-fg);
+}
+
+.legal-main h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 24px 0;
+  color: var(--legal-fg);
+}
+
+.legal-main h2 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 40px 0 19.92px 0;
+  color: var(--legal-fg);
+}
+
+.legal-main h3 {
+  font-size: 18.72px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 24px 0 18.72px 0;
+  color: var(--legal-fg);
+}
+
+.legal-main p {
+  margin: 0 0 16px 0;
+}
+
+.legal-main dl {
+  margin: 21.44px 0;
+}
+
+.legal-main dt {
+  font-weight: 600;
+  color: var(--legal-muted);
+  margin-top: 16px;
+}
+
+.legal-main dd {
+  margin: 4px 0 0 24px;
+}
+
+.legal-main a {
+  color: var(--legal-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+.legal-main ul {
+  padding-left: 20px;
+  margin: 0 0 21.44px 0;
+  color: var(--legal-muted);
+}
+
+.legal-main li {
+  margin-bottom: 6px;
+}

@@ -1,0 +1,111 @@
+footer {
+  height: 270svh;
+  position: relative;
+  overflow: clip;
+  background: var(--base);
+}
+.base {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  background: var(--paper);
+  overflow: hidden;
+  transform-origin: bottom left;
+}
+.toys button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  touch-action: none;
+  width: min(calc(var(--d) * 1vw), 15vh);
+  min-width: 46px;
+  aspect-ratio: 1;
+  cursor: grab;
+  visibility: hidden;
+}
+.live .toys button {
+  visibility: visible;
+}
+.toys button:active {
+  cursor: grabbing;
+}
+.toys .eyes {
+  color: var(--white);
+  font-size: clamp(5px, 1vw, 18px);
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.footlinks {
+  display: flex;
+  gap: 20px;
+  margin-inline: 4vw;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--soft);
+}
+.footlinks a {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.footlinks > *:hover {
+  text-decoration: underline;
+}
+.wordmark {
+  padding: 2vw 0;
+  text-align: center;
+  animation: swing 24s ease-in-out infinite alternate;
+}
+.wordmark .logotype {
+  font-size: min(15.6vw, 40svh);
+  letter-spacing: -0.05em;
+}
+.wordmark .o {
+  margin: 0 0.2em 0 0.03em;
+}
+.wordmark .eyes {
+  font-size: 0.158em;
+}
+@keyframes swing {
+  from {
+    transform: translateX(-2%);
+  }
+  to {
+    transform: translateX(2%);
+  }
+}
+@media (max-width: 600px) {
+  .footlinks {
+    font-size: 14px;
+    gap: 12px;
+  }
+  .wordmark {
+    text-align: left;
+    width: max-content;
+    animation: slidefoot 20s ease-in-out infinite alternate;
+  }
+  .wordmark .logotype {
+    font-size: 31vw;
+  }
+  @keyframes slidefoot {
+    to {
+      transform: translateX(calc(100vw - 100%));
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer {
+    height: 100svh;
+  }
+  .base {
+    position: relative;
+  }
+  .toys button {
+    cursor: default;
+  }
+}

@@ -1,0 +1,199 @@
+.boxlid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--base);
+  transform-origin: top left;
+  padding: 0 var(--frame) 10svh;
+  display: grid;
+  align-content: center;
+  gap: 24px;
+  pointer-events: none;
+}
+.boxlid h2 {
+  font-weight: 800;
+  font-size: clamp(2.35rem, min(7vw, 10svh), 6.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  max-width: 13ch;
+  text-wrap: balance;
+}
+.boxlid p {
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  color: var(--sub);
+}
+.packing {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  align-items: end;
+  justify-content: center;
+}
+.packing b {
+  flex: 0 0 min(11.1%, 21vh);
+  position: relative;
+  rotate: var(--turn);
+}
+.packing b:nth-child(even) {
+  rotate: 0deg;
+}
+.packing .eyes {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  translate: -50%;
+  font-size: clamp(5px, 1.15vw, 20px);
+  color: white;
+}
+.base .footlinks {
+  z-index: 1;
+}
+.filters button:not([aria-pressed='true']):hover {
+  background: var(--soft);
+  color: var(--fg);
+}
+.stage .down {
+  animation: none;
+}
+.stage .down svg {
+  animation: nudge 2.6s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    translate: 0 5px;
+  }
+}
+.stage .sun {
+  z-index: 1;
+}
+.stage .sky .arc {
+  z-index: 0;
+}
+.stage .c0 {
+  animation-duration: 80s;
+}
+.stage .sky .c1 {
+  animation-duration: 100s;
+}
+.copy button:focus-visible {
+  outline-offset: 1px;
+}
+.copy .clear {
+  text-decoration: underline;
+}
+.content .arrows button {
+  font-weight: 650;
+}
+.content .arrows .play {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.story .rail a {
+  touch-action: manipulation;
+}
+.shelf b {
+  font-size: clamp(14px, 1.5vw, 24px);
+}
+.base .toys button {
+  outline-offset: -2px;
+}
+.base:not(.live) .toys {
+  pointer-events: none;
+}
+.sky .arc {
+  top: calc(
+    var(--cy) - var(--s) * var(--gap) - var(--w) * 0.25 - var(--s) * 0.045
+  );
+}
+@media (max-width: 850px) {
+  .stage .sky .arc {
+    top: calc(var(--cy) - var(--s) * var(--gap) - var(--w) * 0.25);
+  }
+  .topnav nav {
+    padding-inline: 15px;
+  }
+  .topnav .links a {
+    font-size: 15px;
+    padding-inline: 7px;
+  }
+  .topnav .logotype {
+    font-size: 18px;
+  }
+  .boxlid h2 {
+    max-width: 15ch;
+  }
+  .packing b {
+    flex: 0 0 11%;
+  }
+  .toys button {
+    max-width: 12vw;
+    min-width: 36px;
+  }
+  .rail a {
+    height: clamp(24px, 3.3svh, 30px);
+  }
+}
+@media (max-width: 450px) {
+  .footlinks {
+    font-size: 13px;
+  }
+  .chapter .numbers button {
+    font-size: 14px;
+    padding: 26px 10px 12px;
+  }
+  .chapter .numbers svg {
+    width: 16px;
+    top: 4px;
+    right: 7px;
+  }
+  .chapter .numbers b {
+    font-size: clamp(1.4rem, 7vw, 2rem);
+  }
+  .story .prose {
+    font-size: 1.13rem;
+  }
+  .topnav .lang,
+  .topnav .theme {
+    font-size: 14px;
+  }
+  .packing b {
+    flex-basis: 15%;
+  }
+}
+@media (max-width: 350px) {
+  .topnav .logotype {
+    font-size: 15px;
+  }
+  .topnav .more {
+    font-size: 13px;
+  }
+  .topnav .round {
+    width: 37px;
+    height: 37px;
+  }
+  .footlinks {
+    gap: 9px;
+  }
+  .footlinks a svg {
+    width: 16px;
+  }
+  .footlinks > * {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boxlid {
+    display: none;
+  }
+  .wordmark .logotype {
+    font-size: 15vw;
+  }
+  .stage .ground {
+    clip-path: none !important;
+  }
+  .stage.rest .sky {
+    visibility: visible;
+  }
+}

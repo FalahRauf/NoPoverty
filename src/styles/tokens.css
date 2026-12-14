@@ -1,0 +1,80 @@
+@font-face {
+  font-family: Google;
+  src: url('@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-full-normal.woff2');
+  font-weight: 1 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Caveat;
+  src: url('@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Blinker;
+  src: url('@fontsource/blinker/files/blinker-latin-900-normal.woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Urbanist;
+  src: url('@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #24201d;
+  --white: #fffdf8;
+  --paper: #f8f6f3;
+  --base: #f0ede9;
+  --fg: var(--ink);
+  --sub: #57514c;
+  --yellow: #ffdc4e;
+  --red: #fc5555;
+  --mint: #68e4af;
+  --blue: #7087ff;
+  --orange: #ffab46;
+  --fill: color-mix(in srgb, currentColor 7%, transparent);
+  --soft: color-mix(in srgb, var(--fg) 11%, transparent);
+  --max: 1240px;
+  --spring: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --quick: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --shadow: 0 24px 46px -28px #24201d73;
+  --serif: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+  --side: clamp(20px, 5.5vw, 88px);
+  --frame: max(var(--side), (100vw - var(--max))/2);
+}
+:root[data-theme='sun'] {
+  --paper: #fff4c6;
+  --base: #ffefae;
+}
+:root[data-theme='leaf'] {
+  --paper: #d9f8ea;
+  --base: #bff4dc;
+}
+:root[data-theme='dark'] {
+  --paper: #2b2723;
+  --base: #34302b;
+  --fg: #f6f3ef;
+  --sub: #cbc3ba;
+  color-scheme: dark;
+}
+@media (min-width: 1800px) and (min-height: 900px) {
+  :root {
+    --max: 1460px;
+    font-size: 18px;
+  }
+}
+@media (min-width: 2200px) and (min-height: 1100px) {
+  :root {
+    --max: 1700px;
+    font-size: 20px;
+  }
+}
