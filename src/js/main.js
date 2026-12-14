@@ -1,3 +1,5 @@
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
 import '../styles/foot.css'
 import '../styles/polish.css'
 import '../styles/finish.css'
@@ -9,6 +11,7 @@ import {
   id,
   pref,
   mark,
+  stamp,
   eyes,
   photo,
   arrow,
@@ -41,12 +44,19 @@ document.title = t(
   'Tanpa Kemiskinan · Tujuan Pembangunan Berkelanjutan 1',
 )
 $('#app').innerHTML =
-  `${nav}<main><div class="stage">${sky}<section class="ground" id="experiments">${horizon}${carousel}</section><div class="nightway"></div></div>${story}</main>${foot}<dialog aria-labelledby="modalTitle"><button class="close round" aria-label="${labels.close}">×</button><div class="content"></div></dialog>`
+  `${nav}<main><div class="stage">${sky}<section class="ground" id="experiments">${horizon}${carousel}</section><div class="nightway"></div></div>${story}</main>${foot}<dialog aria-labelledby="modalTitle"><div class="peek-pair" aria-hidden="true"></div><div class="modal-sheet"><button class="close round" aria-label="${labels.close}">×</button><div class="content"></div></div></dialog>`
 const dialog = $('dialog'),
   bar = $('.topnav'),
   more = $('.more'),
   menu = $('.menu'),
   themes = ['day', 'sun', 'leaf', 'dark']
+const scrolling = reduce ? null : new Lenis({
+  autoRaf: true,
+  lerp: 0.14,
+  smoothWheel: true,
+  syncTouch: false,
+  prevent: (node) => node === dialog || node === menu,
+})
 function setMenu(on) {
   more.setAttribute('aria-expanded', String(on))
   menu.hidden = !on
@@ -82,12 +92,25 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('.menu,.more')) setMenu(false)
 })
-function open(title, body, pic) {
+const pairs = [
+  [[2, 'yellow', 30, -19], [5, 'mint', 74, 14]],
+  [[4, 'blue', 69, 17], [1, 'orange', 29, -18]],
+  [[0, 'red', 40, -12], [3, 'yellow', 65, 21]],
+  [[1, 'mint', 72, 22], [4, 'orange', 35, -13]],
+]
+let nextPair = 0
+function open(title, body, pic, pair = nextPair) {
+  nextPair = (pair + 1) % pairs.length
+  $('.peek-pair').innerHTML = pairs[pair].map(([shape, color, position, tilt]) => `
+    <div class="peek-friend" style="color:var(--${color});--at:${position}%;--tilt:${tilt}deg">
+      ${stamp(shape)}${eyes}
+    </div>`).join('')
   setMenu(false)
   $('.content').innerHTML =
     `${pic ? photo(pic, '', 'eager') : ''}<div class="copy"><h2 id="modalTitle">${title}</h2>${body}</div>`
+  scrolling?.reset()
   dialog.showModal()
-  dialog.scrollTop = 0
+  $('.modal-sheet').scrollTop = 0
   ani(
     dialog,
     [
@@ -172,7 +195,8 @@ function navigate(hash, instant = false) {
       : hash === '#top'
         ? 0
         : el.getBoundingClientRect().top + scrollY
-  scrollTo({ top, behavior: instant || reduce ? 'instant' : 'smooth' })
+  if (scrolling) scrolling.scrollTo(top, { immediate: instant })
+  else scrollTo({ top, behavior: 'instant' })
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]')

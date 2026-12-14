@@ -176,7 +176,7 @@
   top: 21%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .track :is(.spin, .filters) {
+  .track .spin {
     opacity: 0;
     translate: 0 66px;
     filter: blur(8px);
@@ -185,15 +185,43 @@
       translate 0.85s var(--ease),
       filter 0.65s;
   }
-  .track .risen {
+  .track .spin.risen {
     opacity: 1;
     translate: 0;
     filter: none;
     transition-delay: 0.1s;
   }
-  .track .filters.risen {
-    transition-delay: 0.42s;
+  .filters button:nth-child(1) { --lean: -26deg; --delay: 160ms; }
+  .filters button:nth-child(2) { --lean: 17deg; --delay: 235ms; }
+  .filters button:nth-child(3) { --lean: -10deg; --delay: 310ms; }
+  .filters button:nth-child(4) { --lean: 23deg; --delay: 385ms; }
+  .filters button:nth-child(5) { --lean: -18deg; --delay: 460ms; }
+  .filters:not(.risen) button:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
   }
+  .filters.risen button {
+    animation: filter-hop 760ms var(--delay) backwards;
+  }
+  .filters button:focus-visible { animation: none; }
+}
+@keyframes filter-hop {
+  0% {
+    transform: translateY(2.3em) rotate(var(--lean)) scale(.86);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(.18,.7,.32,1);
+  }
+  24% { opacity: 1; }
+  40% {
+    transform: translateY(-.95em) rotate(var(--lean));
+    animation-timing-function: ease-in;
+  }
+  65% {
+    transform: translateY(.2em) rotate(calc(var(--lean) * -.18)) scale(1.04,.94);
+    animation-timing-function: ease-out;
+  }
+  82% { transform: translateY(-.25em) rotate(calc(var(--lean) * .1)); }
+  100% { transform: none; opacity: 1; }
 }
 .spin {
   margin-top: -8px;

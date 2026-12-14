@@ -387,8 +387,16 @@ dialog {
   border: none;
   border-radius: 32px;
   padding: 0;
-  background: var(--paper);
+  background: transparent;
   color: var(--fg);
+  overflow: visible;
+  max-height: none;
+}
+.modal-sheet {
+  position: relative;
+  background: var(--paper);
+  border-radius: inherit;
+  overflow: auto;
   max-height: 88svh;
   overscroll-behavior: contain;
 }
@@ -525,4 +533,72 @@ html:has(dialog[open]) {
     position: relative;
     top: 0 !important;
   }
+}
+.peek-pair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.peek-friend {
+  --size: min(12vw, 20svh, 168px);
+  --hide-x: 84%;
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  top: var(--at);
+  left: 0;
+  translate: -68% -50%;
+  rotate: var(--tilt);
+}
+.peek-friend + .peek-friend {
+  --hide-x: -84%;
+  width: calc(var(--size) * .84);
+  left: 100%;
+  translate: -32% -50%;
+}
+.peek-friend .stamp { display: block; }
+.peek-friend .eyes {
+  position: absolute;
+  left: 40%;
+  top: 48%;
+  translate: -50% -50%;
+  font-size: calc(var(--size) * .125);
+  color: var(--ink);
+  animation-delay: -1.25s;
+}
+.peek-friend + .peek-friend .eyes {
+  left: 60%;
+  font-size: calc(var(--size) * .105);
+  animation-delay: -3.7s;
+}
+@media (max-width: 850px) {
+  .modal-sheet { max-height: 78svh; }
+  .peek-friend {
+    --size: min(27vw, 13svh, 118px);
+    --hide-x: 0;
+    --hide-y: 85%;
+    top: 0;
+    left: var(--at);
+    translate: -50% -68%;
+  }
+  .peek-friend + .peek-friend {
+    --hide-x: 0;
+    --hide-y: -85%;
+    top: 100%;
+    left: var(--at);
+    translate: -50% -32%;
+  }
+  .peek-friend .eyes { left: 50%; top: 39%; }
+  .peek-friend + .peek-friend .eyes { left: 50%; top: 61%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] .peek-friend {
+    animation: peek-out 630ms 210ms cubic-bezier(.19,1.35,.35,1) backwards;
+  }
+  dialog[open] .peek-friend + .peek-friend { animation-delay: 390ms; }
+}
+@keyframes peek-out {
+  from { transform: translate(var(--hide-x, 0), var(--hide-y, 0)) rotate(calc(-1 * var(--tilt))) scale(.72); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: none; opacity: 1; }
 }

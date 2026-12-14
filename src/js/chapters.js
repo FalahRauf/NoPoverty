@@ -1,4 +1,4 @@
-import { t, photo, stamp, arc, arrows, eyes, colors, arrow } from './shared.js'
+import { t, photo, stamp, arc, arrows, eyes, colors, arrow, reduce } from './shared.js'
 import { labels, stats, goal, report } from './data.js'
 const album = [
   'welcome',
@@ -111,7 +111,7 @@ const prints = stats.map(([value], i) => `
     <small>${t('UN', 'PBB')} · ${i < 2 ? 2025 : 2023}</small>
     <b>${value}</b><span>${captions[i]}</span>${arrow(-45)}
   </button>`).join('')
-const zoom = `<section class="zoom" aria-label="${t('A photo story', 'Cerita foto')}"><div class="board"><div class="mosaic">${shots.map(([file, speed, x, y, w, h]) => `<div class="plane" data-speed="${speed}"><figure style="--x:${x}vw;--y:${y}svh;--width:${w}vw;--height:${h}svh">${photo(file)}</figure></div>`).join('')}<div class="plane focus-plane"><figure class="feature">${photo('field')}${photo('seeds')}${photo('harvest')}<strong>${t('Harvest.', 'Panen.')}</strong><h2>${t('From field to table.', 'Dari ladang ke meja.')}</h2><button class="film">${t('Play photo story', 'Putar cerita foto')} <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg></button></figure></div></div><div class="print-stack">${prints}</div></div></section>`
+const zoom = (slide) => `<section class="zoom" aria-label="${t('A photo story', 'Cerita foto')}"><div class="board"><div class="mosaic">${shots.map(([file, speed, x, y, w, h]) => `<div class="plane" data-speed="${speed}"><figure style="--x:${x}vw;--y:${y}svh;--width:${w}vw;--height:${h}svh">${photo(file)}</figure></div>`).join('')}<div class="plane focus-plane"><figure class="feature">${photo('field')}${photo('seeds')}${photo('harvest')}<strong>${t('Harvest.', 'Panen.')}</strong><h2>${t('From field to table.', 'Dari ladang ke meja.')}</h2><button class="film">${t('Play photo story', 'Putar cerita foto')} <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg></button></figure></div></div>${slide}</div>${slide ? '<div id="data" class="report-anchor"></div>' : ''}</section>`
 const numbers = `<div class="numbers">${stats.map(([n, label], i) => `<button data-stat="${i}" style="--n:${i};--c:var(--${colors[i]})"><b>${n}</b>${label}${arrow(-45)}</button>`).join('')}</div>`
 const rows = [
   [
@@ -244,7 +244,7 @@ const rows = [
     'goal',
     t('Goal 1', 'Tujuan 1'),
     t('What counts as progress?', 'Apa ukuran kemajuan?'),
-    `<div class="year">2030${eyes}</div>`,
+    `<div class="year"><span class="year-digits">${[...'2030'].map((n, i) => `<span style="--digit:${i}">${n}</span>`).join('')}</span>${eyes}</div>`,
     [
       t(
         'In 2015, UN member states agreed to end extreme poverty by 2030. They also set a second target: cut by at least half the share of people living in poverty according to each country’s own definition.',
@@ -264,21 +264,23 @@ export const actions = [
   [t('At the market', 'Di pasar'), 'harvest', 4],
 ]
 export const story = `<div class="story">${envelope}${rows
-  .map(
-    ([key, label, h, art, body], i) =>
-      `<section class="chapter" id="${key}" style="--c:var(--${colors[(i + 1) % 5]})"><div class="side"><span>${stamp((i % 4) + 1)}${label}</span><h2>${
-        key === 'data'
-          ? h
-              .split(' ')
-              .map((word, i) =>
-                i < 2
-                  ? `<span style="color:var(--${i ? 'red' : 'blue'})">${word}</span>`
-                  : word,
-              )
-              .join(' ')
-          : h
-      }</h2>${art}</div><div class="prose">${body.map((s) => (s.startsWith('<') ? s : `<p>${s}</p>`)).join('')}</div></section>${i === 0 ? collage : i === 3 ? zoom : ''}`,
-  )
+  .map(([key, label, h, art, body], i) => {
+    const heading = key === 'data'
+      ? h.split(' ').map((word, j) => j < 2
+          ? `<span style="color:var(--${j ? 'red' : 'blue'})">${word}</span>`
+          : word).join(' ')
+      : h
+    const text = body.map((s) => s.startsWith('<') ? s : `<p>${s}</p>`).join('')
+    if (key === 'data' && !reduce) {
+      return zoom(`
+        <div class="report-slide" inert>
+          <div class="report-title"><span>${label}</span><h2>${heading}</h2></div>
+          <div class="print-stack">${prints}</div>
+          <div class="report-window"><div class="report-copy">${text}</div></div>
+        </div>`)
+    }
+    return `${key === 'data' ? zoom('') : ''}<section class="chapter" id="${key}" style="--c:var(--${colors[(i + 1) % 5]})"><div class="side"><span>${stamp((i % 4) + 1)}${label}</span><h2>${heading}</h2>${art}</div><div class="prose">${text}</div></section>${i === 0 ? collage : ''}`
+  })
   .join('')}
 <section class="ending" id="next"><h2 aria-label="${t('Where to start?', 'Mulai dari mana?')}">${arc(t('Where to start?', 'Mulai dari mana?'), 'endArc')}</h2><figure>${photo('together', t('Many hands together', 'Tangan saling bertumpuk'))}</figure><p>${t('Pick one cost you know well. Ask someone who pays it what would help. A bus fare, a school uniform or a meal is a good place to begin.', 'Pilih satu biaya yang kamu pahami. Tanyakan kepada orang yang menanggungnya apa yang bisa membantu. Mulailah dari ongkos bus, seragam, atau makan siang.')}</p></section>
-<section id="about"><h2>${t('What can I do?', 'Apa yang bisa kulakukan?')}</h2><p>${t('Choose a place to start.', 'Pilih tempat untuk memulai.')}</p><div class="trio">${actions.map(([label, s, i], j) => `<button data-idea="${i}" style="--tilt:${(j - 1) * 5}deg;--c:var(--${colors[j]})">${photo(s)}<span>${label} ${arrow(-45)}</span></button>`).join('')}</div></section></div><aside class="rail" aria-label="${labels.story}">${[['story', title], ...rows, ['next', t('Next', 'Berikutnya')], ['about', labels.about]].map(([key, label]) => `<a href="#${key}" aria-label="${label}"><span>${label}</span></a>`).join('')}</aside>`
+<section id="about"><h2>${t('What can I do?', 'Apa yang bisa kulakukan?')}</h2><p>${t('Choose a place to start.', 'Pilih tempat untuk memulai.')}</p><div class="trio">${actions.map(([label, s, i], j) => `<button data-idea="${i}" style="--slot:${j};--tilt:${(j - 1) * 5}deg;--c:var(--${colors[j]})">${photo(s)}<span>${label} ${arrow(-45)}</span></button>`).join('')}</div></section></div><aside class="rail" aria-label="${labels.story}">${[['story', title], ...rows, ['next', t('Next', 'Berikutnya')], ['about', labels.about]].map(([key, label]) => `<a href="#${key}" aria-label="${label}"><span>${label}</span></a>`).join('')}</aside>`

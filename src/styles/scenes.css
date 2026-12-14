@@ -448,7 +448,7 @@
 .mosaic { isolation: isolate; }
 .print-stack {
   position: absolute;
-  inset: 0;
+  inset: 31% 50% 8% 5%;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -456,7 +456,7 @@
 .stat-print {
   grid-area: 1 / 1;
   visibility: hidden;
-  width: min(77vw, 54svh, 480px);
+  width: min(31vw, 44svh, 440px);
   aspect-ratio: 1 / 1.13;
   container-type: inline-size;
   position: relative;
@@ -519,4 +519,167 @@
 .stat-print:hover svg { scale: 1.12; }
 @media (prefers-reduced-motion: reduce) {
   .print-stack { display: none; }
+}
+.report-anchor {
+  position: absolute;
+  top: calc((615svh - 100svh) * 0.63);
+  pointer-events: none;
+}
+.report-slide {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.report-title {
+  position: absolute;
+  inset: 12% 50% 69% 5%;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  gap: 0.6rem;
+}
+.report-title > span {
+  font: 650 clamp(14px, 1.2vw, 20px)/1.15 Google, sans-serif;
+}
+.report-title h2 {
+  font-size: min(4.1vw, 6svh, 76px);
+  font-weight: 850;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+.report-window {
+  position: absolute;
+  inset: 15% 8% 6% 52%;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow: clip;
+  pointer-events: auto;
+}
+.report-copy {
+  flex: none;
+  max-width: 36em;
+  font-size: clamp(17px, min(1.5vw, 2.5svh), 28px);
+  line-height: 1.43;
+  letter-spacing: -0.018em;
+}
+.report-copy p { margin-bottom: 1em; }
+.report-copy p:first-child { font-weight: 620; }
+.report-copy .source { font-size: 0.9em; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .report-title { inset: 10% 4% 81% 4%; gap: 0.25rem; }
+  .report-title h2 { font-size: min(8vw, 4.4svh); }
+  .report-slide .print-stack { inset: 20% 0 42%; }
+  .stat-print { width: min(61vw, 27svh); }
+  .report-window { inset: 60% 8% 4%; }
+  .report-copy { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .postcard, .year, .ending h2, .ending figure, .ending p,
+    #about h2, #about p, .trio button {
+      animation: var(--entrance, lift-copy) linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 39%;
+    }
+    .postcard {
+      --entrance: open-field;
+      position: relative;
+      overflow: hidden;
+      border-radius: 50% 50% 28px 28px;
+      box-shadow: var(--shadow);
+      view-timeline-name: --field;
+    }
+    .postcard::after {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='91' height='105'%3E%3Cpath d='M13 8l-6 22m57 24-9 32m33-74-3 11M26 81l-4 15' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      animation: shower linear both;
+      animation-timeline: --field;
+      animation-range: cover 5% cover 65%;
+    }
+    .postcard img {
+      animation: field-light linear both;
+      animation-timeline: --field;
+      animation-range: cover 5% cover 68%;
+    }
+    .year {
+      --entrance: goal-banner;
+      view-timeline-name: --goal;
+    }
+    .year-digits { display: inline-flex; overflow: clip; vertical-align: top; }
+    .year-digits > span, .year .eyes {
+      animation: roll-digit linear both;
+      animation-timeline: --goal;
+      animation-range: cover calc(7% + var(--digit) * 4%) cover calc(23% + var(--digit) * 4%);
+    }
+    .year .eyes { animation-name: peek; animation-range: cover 29% cover 42%; }
+    .ending h2 { --entrance: draw-title; }
+    .ending figure {
+      --entrance: join-hands;
+      overflow: clip;
+      border-radius: 14px;
+    }
+    .ending img {
+      animation: hands-zoom linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 70%;
+    }
+    .trio button {
+      --entrance: deal-card;
+      --spread: 92%;
+      animation-range: cover calc(var(--slot) * 3%) cover calc(33% + var(--slot) * 3%);
+    }
+    .trio button:focus-visible { animation: none; }
+    @media (max-width: 760px) {
+      .trio button { --spread: 22%; }
+    }
+  }
+}
+@keyframes open-field {
+  from { transform: translateY(12%) rotate(-15deg) scale(.78); clip-path: inset(36% 24% 0 round 50%); }
+  to { transform: none; clip-path: inset(0 round 0%); }
+}
+@keyframes shower {
+  from { transform: translate(6%, -23%); opacity: 0; }
+  28% { opacity: .62; }
+  to { transform: translate(-6%, 23%); opacity: 0; }
+}
+@keyframes field-light {
+  from { transform: scale(1.24); filter: saturate(.6) brightness(.65); }
+  to { transform: none; filter: none; }
+}
+@keyframes goal-banner {
+  from { transform: rotate(16deg) scale(.6); }
+  75% { transform: rotate(-2deg) scale(1.04); }
+  to { transform: none; }
+}
+@keyframes roll-digit {
+  from { transform: translateY(105%); }
+  76% { transform: translateY(-5%); }
+  to { transform: none; }
+}
+@keyframes peek {
+  from { transform: translate(-30%, 45%) scale(0); }
+  75% { transform: translateY(-12%) scale(1.12); }
+  to { transform: none; }
+}
+@keyframes draw-title {
+  from { clip-path: inset(0 100% 0 0); transform: rotate(-6deg); }
+  to { clip-path: inset(0 -5% -15% -5%); transform: none; }
+}
+@keyframes join-hands {
+  from { transform: rotate(13deg) scale(.7); clip-path: inset(0 34% round 100px); }
+  to { transform: none; clip-path: inset(0 round 14px); }
+}
+@keyframes hands-zoom { from { transform: scale(1.33); } to { transform: none; } }
+@keyframes lift-copy { from { transform: translateY(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes deal-card {
+  from { transform: translate(calc((1 - var(--slot)) * var(--spread)), 24%) rotate(calc(-2 * var(--tilt))) scale(.82); opacity: 0; }
+  40% { opacity: 1; }
+  85% { transform: translate(0, -2%) rotate(0deg) scale(1.02); }
+  to { transform: none; opacity: 1; }
 }

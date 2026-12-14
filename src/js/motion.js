@@ -251,6 +251,8 @@ export function chapters(open, idea) {
         open(
           n + ' ' + label,
           `<p>${p}</p><a href="${report}">UN SDG Report 2025 ↗</a>`,
+          undefined,
+          Number(el.dataset.stat),
         )
       }),
   )
@@ -276,7 +278,7 @@ export function chapters(open, idea) {
   )
   if (!reduce)
     $$(
-      '.side h2,.chapter:not(#care) .prose p,.side>span,.ending>*,.trio button,.numbers button,.postcard,.year',
+      '.side h2,.chapter:not(#care) .prose p,.side>span,.numbers button',
     ).forEach((el) => observer.observe(el))
   const rail = $('.rail'),
     links = $$('a', rail),
@@ -292,6 +294,10 @@ export function chapters(open, idea) {
     feature = $('.feature'),
     filmButton = $('.film'),
     zoom = $('.zoom'),
+    slide = $('.report-slide'),
+    stack = $('.print-stack'),
+    viewport = $('.report-window'),
+    reportCopy = $('.report-copy'),
     prints = $$('.stat-print'),
     counters = prints.map((card) => $('b', card)),
     letterTick = makeLetter(),
@@ -312,7 +318,9 @@ export function chapters(open, idea) {
       const travel = segment(-frame.top, 0, frame.height - board.offsetHeight)
       const q = reduce ? 1 : smooth(segment(travel, 0, 0.35))
       const fold = reduce ? 0 : smooth(segment(travel, 0.41, 0.55))
-      const cardWidth = prints[0].offsetWidth
+      const cardWidth = prints[0]?.offsetWidth || 0
+      const dx = stack ? stack.offsetLeft + stack.offsetWidth / 2 - board.clientWidth / 2 : 0
+      const dy = stack ? stack.offsetTop + stack.offsetHeight / 2 - board.offsetHeight / 2 : 0
       const fit = Math.min(
         ((innerWidth < 700 ? 0.93 : 0.88) * board.clientWidth) /
           feature.offsetWidth,
@@ -328,13 +336,21 @@ export function chapters(open, idea) {
         plane.style.transform = `scale(${mix(1, Number(plane.dataset.speed), q)})`
         plane.style.opacity = 1 - segment(q, 0.7, 0.97)
       }
-      focus.style.transform = `translateY(${-fold * cardWidth * 0.15}px) rotate(${-8 * fold}deg) scale(${magnification})`
+      focus.style.transform = `translate(${fold * dx}px,${fold * (dy - cardWidth * 0.1)}px) rotate(${-8 * fold}deg) scale(${magnification})`
       feature.style.setProperty('--fold', fold)
       feature.style.setProperty('--show', reveal)
       feature.style.setProperty('--scale', magnification)
       feature.classList.toggle('playing', q > 0.52 && !reduce)
       filmButton.inert = reveal < 0.4 || fold > 0.15
       if (!reduce) {
+        const show = smooth(segment(travel, 0.48, 0.57))
+        slide.style.opacity = show
+        slide.style.visibility = show ? 'visible' : 'hidden'
+        slide.inert = show < 0.8
+        const overflow = Math.max(0, reportCopy.offsetHeight - viewport.clientHeight)
+        const reading = smooth(segment(travel, 0.63, 0.94))
+        reportCopy.style.transform = `translateY(${-overflow * reading}px)`
+        $('.source', reportCopy).inert = overflow > 0 && reading < 0.99
         const step = (travel - 0.54) / 0.11
         const activeCard = Math.floor(step + 0.32) - 1
         prints.forEach((card, i) => {
