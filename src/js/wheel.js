@@ -165,59 +165,68 @@ export function gallery(open) {
     },
     () => (drag = false),
   )
+  const question = $('.question p')
   function wave(enter) {
     if (reduce) return
+    const center = wheel.getBoundingClientRect().left + width / 2
     for (const { el } of cards) {
-      const r = el.getBoundingClientRect(),
-        delay =
-          clamp(Math.abs(r.x + r.width / 2 - width / 2) / (width * 0.55)) * 320
-      const edge = { rotate: 'y 90deg', opacity: 0 },
-        front = { rotate: 'y 0deg', opacity: 1 }
-      const fx = ani(
-        el,
-        enter ? [edge, front] : [front, edge],
-        enter ? 720 : 340,
-        delay,
-        enter ? 'cubic-bezier(.23,1.4,.5,1)' : 'ease-in',
-      )
-      if (!enter) fx.effect.updateTiming({ fill: 'both' })
+      const r = el.getBoundingClientRect()
+      const distance = clamp(Math.abs(r.x + r.width / 2 - center) / (width / 2))
+      // Add local motion after the wheel transform so scaling keeps each card centered.
+      const timing = {
+        duration: enter ? 510 : 220,
+        delay: distance * (enter ? 110 : 50),
+        easing: enter ? 'linear' : 'ease-in',
+        fill: enter ? 'backwards' : 'both',
+      }
+      el.animate(enter ? [
+        { transform: 'translateY(21%) scale(.86)', easing: 'cubic-bezier(.18,.72,.3,1)' },
+        { transform: 'translateY(-3%) scale(1.015)', offset: .64, easing: 'ease-in-out' },
+        { transform: 'none' },
+      ] : [
+        { transform: 'none' },
+        { transform: 'translateY(16%) scale(.84)' },
+      ], { ...timing, composite: 'add' })
+      el.animate({ opacity: enter ? [0, 1] : [1, 0] }, {
+        ...timing, duration: enter ? 230 : timing.duration,
+      })
     }
   }
-  filters.forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        if (busy || cat === i) return
-        busy = true
-        cat = i
-        filters.forEach((el) => el.setAttribute('aria-pressed', el === b))
-        wave(false)
-        setTimeout(
-          () => {
-            panel.style.setProperty('--choice', `var(--${groups[i][2]})`)
-            panel.style.setProperty(
-              '--wash',
-              i
-                ? 'color-mix(in oklch,var(--choice) 32%,var(--paper))'
-                : 'var(--paper)',
-            )
-            const q = $('.question p')
-            q.textContent = groups[i][1]
-            ani(
-              q,
-              [
-                { opacity: 0, filter: 'blur(9px)', translate: '0 20px' },
-                { opacity: 1, filter: 'none', translate: '0 0' },
-              ],
-              500,
-            )
-            build()
-            wave(true)
-            busy = false
-          },
-          reduce ? 0 : 660,
-        )
-      }),
-  )
+  filters.forEach((button, i) => {
+    button.onclick = () => {
+      const tilt = i % 2 ? 6 : -6
+      ani(button, [
+        { transform: 'none' },
+        { transform: 'translateY(3px) scale(1.04,.9)', offset: .16 },
+        { transform: `translateY(-10px) rotate(${tilt}deg)`, offset: .46 },
+        { transform: 'translateY(2px) scale(1.02,.96)', offset: .75 },
+        { transform: 'none' },
+      ], 430, 0, 'linear')
+      if (cat === i) return
+      cat = i
+      filters.forEach((el) => el.setAttribute('aria-pressed', el === button))
+      panel.style.setProperty('--choice', `var(--${groups[i][2]})`)
+      panel.style.setProperty('--wash', i
+        ? 'color-mix(in oklch,var(--choice) 32%,var(--paper))'
+        : 'var(--paper)')
+      question.textContent = groups[i][1]
+      ani(question, [
+        { opacity: 0, translate: '0 12px' },
+        { opacity: 1, translate: '0 0' },
+      ], 360)
+      if (reduce) return build()
+      if (busy) return
+      busy = true
+      wheel.inert = true
+      wave(false)
+      setTimeout(() => {
+        build()
+        wave(true)
+        wheel.inert = false
+        busy = false
+      }, 270)
+    }
+  })
   build()
   addEventListener('resize', build)
   new IntersectionObserver(([entry]) => {
