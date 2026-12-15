@@ -1,8 +1,9 @@
-/* Minimal bottom trigger button */
+/* Minimal bottom trigger button — centered cleanly between #about cards and footer */
 .donate-cta {
   display: grid;
   place-items: center;
-  padding: clamp(20px, 4svh, 44px) var(--frame) clamp(72px, 11svh, 130px);
+  margin-top: clamp(-180px, -16svh, -70px);
+  padding: 0 var(--frame) clamp(120px, 18svh, 210px);
 }
 
 .donate-open {
