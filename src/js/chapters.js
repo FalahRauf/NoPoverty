@@ -1,5 +1,6 @@
 import { t, photo, stamp, arc, arrows, eyes, colors, arrow, reduce } from './shared.js'
 import { labels, stats, goal, report } from './data.js'
+import { donateSection } from './donate.js'
 const album = [
   'welcome',
   'school',
@@ -283,4 +284,4 @@ export const story = `<div class="story">${envelope}${rows
   })
   .join('')}
 <section class="ending" id="next"><h2 aria-label="${t('Where to start?', 'Mulai dari mana?')}">${arc(t('Where to start?', 'Mulai dari mana?'), 'endArc')}</h2><figure>${photo('together', t('Many hands together', 'Tangan saling bertumpuk'))}</figure><p>${t('Pick one cost you know well. Ask someone who pays it what would help. A bus fare, a school uniform or a meal is a good place to begin.', 'Pilih satu biaya yang kamu pahami. Tanyakan kepada orang yang menanggungnya apa yang bisa membantu. Mulailah dari ongkos bus, seragam, atau makan siang.')}</p></section>
-<section id="about"><h2>${t('What can I do?', 'Apa yang bisa kulakukan?')}</h2><p>${t('Choose a place to start.', 'Pilih tempat untuk memulai.')}</p><div class="trio">${actions.map(([label, s, i], j) => `<button data-idea="${i}" style="--slot:${j};--tilt:${(j - 1) * 5}deg;--c:var(--${colors[j]})">${photo(s)}<span>${label} ${arrow(-45)}</span></button>`).join('')}</div></section></div><aside class="rail" aria-label="${labels.story}">${[['story', title], ...rows, ['next', t('Next', 'Berikutnya')], ['about', labels.about]].map(([key, label]) => `<a href="#${key}" aria-label="${label}"><span>${label}</span></a>`).join('')}</aside>`
+<section id="about"><h2>${t('What can I do?', 'Apa yang bisa kulakukan?')}</h2><p>${t('Choose a place to start.', 'Pilih tempat untuk memulai.')}</p><div class="trio">${actions.map(([label, s, i], j) => `<button data-idea="${i}" style="--slot:${j};--tilt:${(j - 1) * 5}deg;--c:var(--${colors[j]})">${photo(s)}<span>${label} ${arrow(-45)}</span></button>`).join('')}</div></section>${donateSection}</div><aside class="rail" aria-label="${labels.story}">${[['story', title], ...rows, ['next', t('Next', 'Berikutnya')], ['about', labels.about], ['donate', labels.donate]].map(([key, label]) => `<a href="#${key}" aria-label="${label}"><span>${label}</span></a>`).join('')}</aside>`

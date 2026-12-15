@@ -183,6 +183,7 @@ nav > * {
   gap: 2px;
 }
 .links a,
+.links button,
 .more {
   display: flex;
   align-items: center;
@@ -448,7 +449,8 @@ html:has(dialog[open]) {
   nav {
     padding-inline: 20px;
   }
-  .links a {
+  .links a,
+  .links button {
     padding-inline: 9px;
   }
   .brand {

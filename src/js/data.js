@@ -5,6 +5,7 @@ export const labels = {
   ideas: t('Initiatives', 'Inisiatif'),
   story: t('Story', 'Cerita'),
   about: t('Take action', 'Aksi'),
+  donate: t('Donate', 'Donasi'),
   more: t('More', 'Lainnya'),
   data: t('The numbers', 'Data global'),
   start: t('Back to top', 'Ke awal'),

@@ -4,6 +4,7 @@ import '../styles/foot.css'
 import '../styles/polish.css'
 import '../styles/finish.css'
 import '../styles/scenes.css'
+import '../styles/donate.css'
 import {
   $,
   $$,
@@ -25,6 +26,7 @@ import { carousel, gallery } from './wheel.js'
 import { story } from './chapters.js'
 import { chapters } from './motion.js'
 import { physics, foot } from './footer.js'
+import { initDonate } from './donate.js'
 const pages = [
   ['experiments', labels.ideas, 'garden'],
   ['story', labels.story, 'friends'],
@@ -35,9 +37,7 @@ const roll = (s) => `<span class="roll"><span>${s}</span></span>`
 const nav = `<header class="topnav onSky"><nav><a href="#top" class="brand" aria-label="No Poverty">${mark}<span class="o">${eyes}</span></a><div class="links">${pages
   .slice(0, 3)
   .map(([key, name]) => `<a href="#${key}">${roll(name)}</a>`)
-  .join(
-    '',
-  )}</div><button class="more" aria-expanded="false" aria-controls="menu">${labels.more}</button><div class="actions"><button class="round lang" lang="${t('id', 'en')}" aria-label="${t('Bahasa Indonesia', 'English')}">${t('ID', 'EN')}</button><button class="round theme" aria-label="${t('Change theme', 'Ganti tema')}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 23A13 13 0 1 1 16 3Q13 18 29 18Q28 21 25 23" fill="currentColor"/><path d="M8 13q2 3 4 0m-2 6q4 4 7 0" stroke="var(--paper)" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button></div></nav><div class="menu" id="menu" hidden>${pages.map(([key, name, pic], i) => `<a href="#${key}" style="--c:var(--${colors[i]})">${name}${photo(pic)}</a>`).join('')}<button data-info="source">${labels.sources} ${arrow()}</button><button data-info="privacy">${labels.policy} ${arrow()}</button><a href="${goal}">UN · Sustainable Development Goal 1 ${arrow(-45)}</a></div></header>`
+  .join('')}<button type="button" data-open-donate>${roll(labels.donate)}</button></div><button class="more" aria-expanded="false" aria-controls="menu">${labels.more}</button><div class="actions"><button class="round lang" lang="${t('id', 'en')}" aria-label="${t('Bahasa Indonesia', 'English')}">${t('ID', 'EN')}</button><button class="round theme" aria-label="${t('Change theme', 'Ganti tema')}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 23A13 13 0 1 1 16 3Q13 18 29 18Q28 21 25 23" fill="currentColor"/><path d="M8 13q2 3 4 0m-2 6q4 4 7 0" stroke="var(--paper)" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button></div></nav><div class="menu" id="menu" hidden>${pages.map(([key, name, pic], i) => `<a href="#${key}" style="--c:var(--${colors[i]})">${name}${photo(pic)}</a>`).join('')}<button data-info="source">${labels.sources} ${arrow()}</button><button data-info="privacy">${labels.policy} ${arrow()}</button><a href="${goal}">UN · Sustainable Development Goal 1 ${arrow(-45)}</a></div></header>`
 document.documentElement.lang = t('en', 'id')
 document.title = t(
   'No Poverty · Sustainable Development Goal 1',
@@ -55,7 +55,7 @@ const scrolling = reduce ? null : new Lenis({
   lerp: 0.14,
   smoothWheel: true,
   syncTouch: false,
-  prevent: (node) => node === dialog || node === menu,
+  prevent: (node) => Boolean(node.closest?.('dialog')) || node === menu,
 })
 function setMenu(on) {
   more.setAttribute('aria-expanded', String(on))
@@ -137,7 +137,7 @@ $$('[data-info]').forEach(
       el.dataset.info === 'source'
         ? open(
             labels.sources,
-            `<p>${t('This independent educational project uses the UN’s 2025 estimates, not live counts. The initiatives are examples, not claims about programmes we run.', 'Proyek edukasi independen ini memakai estimasi PBB 2025, bukan hitungan langsung. Inisiatif di sini adalah contoh, bukan program yang kami kelola.')}</p><a href="${report}">United Nations · The Sustainable Development Goals Report 2025 ↗</a><a href="${goal}">Goal 1 · Targets and indicators ↗</a><p>${t('Photography', 'Foto')}: Unsplash, Pexels. ${t('Design reference', 'Referensi desain')}: <a href="https://intraprenoer.de/en/">Intraprenör</a>.</p>`,
+            `<p>${t('This independent educational project uses the UN’s 2025 estimates, not live counts. The initiatives are examples, not claims about programmes we run.', 'Proyek edukasi independen ini memakai estimasi PBB 2025, bukan hitungan langsung. Inisiatif di sini adalah contoh, bukan program yang kami kelola.')}</p><a href="${report}">United Nations · The Sustainable Development Goals Report 2025 ↗</a><a href="${goal}">Goal 1 · Targets and indicators ↗</a><p>${t('Photography', 'Foto')}: Unsplash, Pexels.</p>`,
           )
         : open(
             labels.policy,
@@ -210,6 +210,7 @@ document.addEventListener('click', (e) => {
 gallery(open)
 sunrise()
 chapters(open, showIdea)
+initDonate()
 physics()
 compact()
 addEventListener('popstate', () => navigate(location.hash || '#top', true))
